@@ -3,6 +3,7 @@ package io.github.spammino.skyglasspower
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,8 +44,9 @@ import kotlinx.coroutines.launch
 private val ButtonColor = Color(0xFF1C1C1C)
 private val IconColor = Color(0xFF9E9E9E)
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-fun RemoteScreen(ip: String, onEditIp: () -> Unit) {
+fun RemoteScreen(ip: String, onEditIp: () -> Unit, onOpenScan: () -> Unit) {
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
     val snackbar = remember { SnackbarHostState() }
@@ -90,7 +92,7 @@ fun RemoteScreen(ip: String, onEditIp: () -> Unit) {
                 fontSize = 13.sp,
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .clickable(onClick = onEditIp)
+                    .combinedClickable(onClick = onEditIp, onLongClick = onOpenScan)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             )
         }

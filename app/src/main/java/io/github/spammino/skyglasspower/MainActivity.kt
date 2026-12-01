@@ -38,16 +38,19 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private enum class Screen { Remote, Scan }
+
 @Composable
 private fun App(store: IpStore) {
     var savedIp by remember { mutableStateOf(store.ip) }
     var editing by remember { mutableStateOf(false) }
+    var screen by remember { mutableStateOf(Screen.Remote) }
 
     MaterialTheme(colorScheme = darkColorScheme()) {
         Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF121212)) {
             val current = savedIp
-            if (current == null || editing) {
-                IpScreen(
+            when {
+                current == null || editing -> IpScreen(
                     initial = current ?: "",
                     canCancel = current != null,
                     onSave = { value ->
@@ -57,8 +60,12 @@ private fun App(store: IpStore) {
                     },
                     onCancel = { editing = false },
                 )
-            } else {
-                RemoteScreen(ip = current, onEditIp = { editing = true })
+                screen == Screen.Scan -> ScanScreen(ip = current, onBack = { screen = Screen.Remote })
+                else -> RemoteScreen(
+                    ip = current,
+                    onEditIp = { editing = true },
+                    onOpenScan = { screen = Screen.Scan },
+                )
             }
         }
     }
