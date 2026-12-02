@@ -3,7 +3,10 @@ package io.github.spammino.skyglasspower
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +25,8 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -39,7 +44,11 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+/** Intervallo tra un invio e il successivo mentre il tasto volume resta premuto. */
+private const val VolumeRepeatDelayMs = 220L
 
 private val ButtonColor = Color(0xFF1C1C1C)
 private val IconColor = Color(0xFF9E9E9E)
@@ -73,8 +82,8 @@ fun RemoteScreen(ip: String, onEditIp: () -> Unit, onOpenScan: () -> Unit) {
             KeyButton(Modifier.fillMaxWidth(), onClick = { press(SkyKey.POWER) }) { PowerIcon() }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                KeyButton(Modifier.weight(1f), onClick = { press(SkyKey.CH_DOWN) }) { KeyLabel("CH-") }
-                KeyButton(Modifier.weight(1f), onClick = { press(SkyKey.CH_UP) }) { KeyLabel("CH+") }
+                VolumeButton(Modifier.weight(1f), ip = ip, code = SkyKey.VOLUME_DOWN, label = "VOL-", snackbar = snackbar)
+                VolumeButton(Modifier.weight(1f), ip = ip, code = SkyKey.VOLUME_UP, label = "VOL+", snackbar = snackbar)
             }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -110,6 +119,38 @@ private fun KeyButton(modifier: Modifier, onClick: () -> Unit, content: @Composa
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { content() }
+}
+
+/**
+ * Come [KeyButton], ma mentre resta premuto invia il codice ripetutamente (circa 4-5 volte al
+ * secondo), così il volume sale o scende senza bisogno di tanti tocchi.
+ */
+@Composable
+private fun VolumeButton(modifier: Modifier, ip: String, code: Int, label: String, snackbar: SnackbarHostState) {
+    val haptics = LocalHapticFeedback.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+
+    LaunchedEffect(pressed) {
+        if (!pressed) return@LaunchedEffect
+        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        while (true) {
+            SkyClient.send(ip, code).onFailure {
+                snackbar.currentSnackbarData?.dismiss()
+                snackbar.showSnackbar("TV non raggiungibile ($ip)")
+            }
+            delay(VolumeRepeatDelayMs)
+        }
+    }
+
+    Box(
+        modifier = modifier
+            .height(72.dp)
+            .clip(RoundedCornerShape(36.dp))
+            .background(ButtonColor)
+            .clickable(interactionSource = interactionSource, indication = LocalIndication.current, onClick = {}),
+        contentAlignment = Alignment.Center,
+    ) { KeyLabel(label) }
 }
 
 @Composable

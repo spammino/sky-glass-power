@@ -8,10 +8,12 @@ Progetto non ufficiale, non affiliato a Sky.
 - Alla prima apertura chiede l'**IP della TV**. Resta salvato sul telefono; si cambia toccando la scritta in fondo.
   L'IP non è mai nel codice.
 - Per ogni tasto apre una connessione TCP verso la TV (porta 49160, in alternativa 5900), manda il tasto premuto e rilasciato e chiude.
-- Tasti presenti: accensione/spegnimento, canale su/giù, home, indietro, frecce e OK.
+- Tasti presenti: accensione/spegnimento, volume su/giù (tenendo premuto si ripete), home, indietro, frecce e OK.
+- Tenendo premuta a lungo la scritta dell'IP in fondo si apre una schermata nascosta per provare altri codici
+  tasto sul protocollo (uno alla volta, a mano); è così che sono stati trovati i codici del volume.
 
-> Stato: **non ancora provato su una TV reale**. Non è verificato che uno Sky Glass risponda a questo protocollo
-> né che si riaccenda dallo standby.
+> Stato: **provato su una TV reale**. Accensione/spegnimento e volume funzionano. Non sono stati trovati
+> codici per cambiare ingresso HDMI.
 
 ## Ottenere l'APK
 

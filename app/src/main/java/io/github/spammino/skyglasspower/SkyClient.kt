@@ -11,8 +11,8 @@ object SkyKey {
     const val POWER = 0
     const val SELECT = 1
     const val BACK = 2
-    const val CH_UP = 6
-    const val CH_DOWN = 7
+    const val VOLUME_UP = 3
+    const val VOLUME_DOWN = 4
     const val HOME = 11
     const val UP = 16
     const val DOWN = 17

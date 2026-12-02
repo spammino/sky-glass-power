@@ -17,8 +17,17 @@ android {
     }
 
     buildTypes {
+        // L'APK distribuito è quello di debug (vedi .github/workflows/build.yml): attiviamo
+        // qui la compressione del codice e delle risorse inutilizzate per contenere il peso.
+        debug {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 
