@@ -15,6 +15,14 @@ Progetto non ufficiale, non affiliato a Sky.
 > Stato: **provato su una TV reale**. Accensione/spegnimento e volume funzionano. Non sono stati trovati
 > codici per cambiare ingresso HDMI.
 
+## Comando da altre app
+
+L'app espone un ricevitore che manda alla TV il tasto di accensione/spegnimento senza aprire la schermata:
+azione `io.github.spammino.skyglasspower.POWER`, componente `io.github.spammino.skyglasspower/.PowerReceiver`.
+Lo usa NewTube per spegnere la TV dopo aver interrotto il cast. Serve che l'IP sia già stato impostato e che l'app
+sia stata aperta almeno una volta (e non "arrestata forzatamente"). Qualsiasi app del telefono può inviare questo comando.
+Il tasto è lo stesso del telecomando: se la TV è già spenta, la accende.
+
 ## Ottenere l'APK
 
 L'APK viene compilato da GitHub Actions a ogni modifica del ramo `main`:

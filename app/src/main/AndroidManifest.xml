@@ -20,6 +20,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Per le altre app del telefono: manda alla TV il tasto di accensione/spegnimento -->
+        <receiver
+            android:name=".PowerReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="io.github.spammino.skyglasspower.POWER" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>
